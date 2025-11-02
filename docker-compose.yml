@@ -1,0 +1,16 @@
+version: "3.9"
+services:
+  app-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+        - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
+    image: world-explorers/web:dev
+    ports:
+      - "8080:80"
+    environment:
+      - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+      - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
+    depends_on: []

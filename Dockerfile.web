@@ -1,0 +1,16 @@
+# ---- build (Expo web export) ----
+FROM node:20-slim AS build
+WORKDIR /app
+COPY apps/mobile/package.json apps/mobile/package.json
+COPY apps/mobile/package-lock.json apps/mobile/package-lock.json 2>/dev/null || true
+RUN cd apps/mobile && npm i
+COPY apps/mobile apps/mobile
+ENV EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+ENV EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
+RUN cd apps/mobile && npx expo export --platform web --dump-sourcemap --output dist
+
+# ---- serve (nginx) ----
+FROM nginx:1.27-alpine
+COPY --from=build /app/apps/mobile/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx","-g","daemon off;"]
